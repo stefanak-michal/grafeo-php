@@ -63,7 +63,7 @@ class Grafeo
             int                grafeo_remove_node_property(GrafeoDatabase* db, unsigned long long id, const char* key);
             int                grafeo_add_node_label(GrafeoDatabase* db, unsigned long long id, const char* label);
             int                grafeo_remove_node_label(GrafeoDatabase* db, unsigned long long id, const char* label);
-            char*              grafeo_get_node_labels(GrafeoDatabase* db, unsigned long long id);
+            GrafeoStatus       grafeo_get_node_labels(GrafeoDatabase* db, unsigned long long id, char** out_json);
 
             unsigned long long grafeo_node_id(const GrafeoNode* node);
             const char*        grafeo_node_labels_json(const GrafeoNode* node);
@@ -97,8 +97,8 @@ class Grafeo
             void               grafeo_free_vector_results(uint64_t* ids, float* distances, size_t count);
             void               grafeo_free_node_ids(uint64_t* ids, size_t count);
 
-            size_t             grafeo_node_count(GrafeoDatabase* db);
-            size_t             grafeo_edge_count(GrafeoDatabase* db);
+            GrafeoStatus       grafeo_node_count(GrafeoDatabase* db, size_t* out_count);
+            GrafeoStatus       grafeo_edge_count(GrafeoDatabase* db, size_t* out_count);
 
             GrafeoTransaction* grafeo_begin_transaction(GrafeoDatabase* db);
             GrafeoTransaction* grafeo_begin_transaction_with_isolation(GrafeoDatabase* db, GrafeoIsolationLevel isolation);
@@ -273,7 +273,7 @@ class Grafeo
     {
         $nodePtr = $this->ffi->new("GrafeoNode*");
         $status = Status::from((int)$this->ffi->grafeo_get_node($this->db, $id, FFI::addr($nodePtr)));
-        if ($status !== Status::OK) {
+        if ($status !== Status::OK || FFI::isNull($nodePtr)) {
             return null;
         }
 
@@ -357,7 +357,7 @@ class Grafeo
     {
         $edgePtr = $this->ffi->new("GrafeoEdge*");
         $status = Status::from((int)$this->ffi->grafeo_get_edge($this->db, $id, FFI::addr($edgePtr)));
-        if ($status !== Status::OK) {
+        if ($status !== Status::OK || FFI::isNull($edgePtr)) {
             return null;
         }
 
@@ -733,7 +733,12 @@ class Grafeo
      */
     public function nodeCount(): int
     {
-        return (int)$this->ffi->grafeo_node_count($this->db);
+        $outCount = $this->ffi->new("size_t");
+        $status = Status::from((int)$this->ffi->grafeo_node_count($this->db, FFI::addr($outCount)));
+        if ($status !== Status::OK) {
+            return 0;
+        }
+        return (int)$outCount->cdata;
     }
 
     /**
@@ -741,7 +746,12 @@ class Grafeo
      */
     public function edgeCount(): int
     {
-        return (int)$this->ffi->grafeo_edge_count($this->db);
+        $outCount = $this->ffi->new("size_t");
+        $status = Status::from((int)$this->ffi->grafeo_edge_count($this->db, FFI::addr($outCount)));
+        if ($status !== Status::OK) {
+            return 0;
+        }
+        return (int)$outCount->cdata;
     }
 
     /**

@@ -11,6 +11,9 @@ on:
 permissions:
   contents: read
 
+env:
+  GRAFEO_VERSION: v0.6.3
+
 jobs:
   phpunit:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
@@ -19,19 +22,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Checkout Grafeo Core Source
-        uses: actions/checkout@v4
-        with:
-          repository: GrafeoDB/grafeo
-          ref: v0.5.44
-          path: grafeo-core
-
-      - name: Build Grafeo C Library via Docker with Full Features
+      - name: Download Grafeo C Library
         run: |
-          docker run --rm -v "${{ github.workspace }}/grafeo-core:/usr/src/myapp" -w /usr/src/myapp rust:latest cargo build --release -p grafeo-c --features full
-          
+          set -euo pipefail
           mkdir -p target/release
-          cp grafeo-core/target/release/libgrafeo_c.so target/release/libgrafeo_c.so
+          curl -fsSL "https://github.com/GrafeoDB/grafeo/releases/download/${GRAFEO_VERSION}/grafeo-c-${GRAFEO_VERSION}-x86_64-unknown-linux-gnu-all.tar.gz" \
+            | tar -xz --strip-components=1 -C target/release
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
