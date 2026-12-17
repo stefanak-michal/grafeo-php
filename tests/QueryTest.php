@@ -20,13 +20,19 @@ class QueryTest extends BaseTestCase
 
     public function testExecuteInsertAndFetch(): void
     {
-        $result = $this->grafeo->execute("INSERT (:User {name: 'Alice', age: 30})");
+        $insertResult = $this->grafeo->execute("INSERT (:User {name: 'Alice', age: 30})");
+        $this->assertInstanceOf(Result::class, $insertResult);
+        $this->assertSame(0, $insertResult->rowCount());
+
+        $result = $this->grafeo->execute("MATCH (u:User) RETURN u.name, u.age");
         $this->assertInstanceOf(Result::class, $result);
 
         $rows = $result->fetch();
         $this->assertIsArray($rows);
         $this->assertCount(1, $rows);
         $this->assertSame(1, $result->rowCount());
+        $this->assertSame('Alice', $rows[0]['u.name']);
+        $this->assertSame(30, $rows[0]['u.age']);
         $this->assertGreaterThanOrEqual(0, $result->executionTimeMS());
         $this->assertGreaterThanOrEqual(0, $result->rowsScanned());
     }

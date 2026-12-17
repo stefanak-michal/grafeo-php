@@ -4,27 +4,31 @@ A lightweight PHP wrapper using FFI (Foreign Function Interface) to integrate th
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Z8Z5ABMLW)
 
-## Building the Shared Library via Docker
+## Getting the Shared Library
 
-Attached files to official Grafeo releases are not build with all features, which is required by this library. Therefore you have to build your own library file(s).
+Prebuilt shared libraries (`.so`, `.dylib`, `.dll`) with all features enabled are attached to official [Grafeo releases](https://github.com/GrafeoDB/grafeo/releases) (from `v0.6.0` onwards).
 
-Since Grafeo has a Rust core, you can compile the required shared library (`.so`, `.dylib`, or `.dll`) using Docker without installing Rust natively.
+Download the `-all` archive matching your platform and matching release version, then extract the shared library:
 
-First you need to clone [Grafeo repository](https://github.com/GrafeoDB/grafeo) and then switch to correct tag (based on release version).
+- **Linux (x86_64 / aarch64):** `grafeo-c-<version>-<arch>-unknown-linux-gnu-all.tar.gz` -> `libgrafeo_c.so`
+- **macOS (x86_64 / aarch64):** `grafeo-c-<version>-<arch>-apple-darwin-all.tar.gz` -> `libgrafeo_c.dylib`
+- **Windows (x86_64):** `grafeo-c-<version>-x86_64-pc-windows-msvc-all.zip` -> `grafeo_c.dll`
 
-Second, from within Grafeo local copy directory run one of the following commands based on your environment. 
+### Building from Source via Docker (Optional)
 
-### For Windows (PowerShell):
+If you need to compile the shared library yourself without installing Rust natively, clone the [Grafeo repository](https://github.com/GrafeoDB/grafeo), switch to the matching release tag, and run:
+
+#### For Windows (PowerShell):
 ```powershell
-docker run --rm -v "$(Get-Location):/usr/src/myapp" -w /usr/src/myapp rust:latest bash -c "apt-get update && apt-get install -y gcc-mingw-w64-x86-64 && rustup target add x86_64-pc-windows-gnu && cargo build --release --target x86_64-pc-windows-gnu -p grafeo-c --features full"
+docker run --rm -v "$(Get-Location):/usr/src/myapp" -w /usr/src/myapp rust:latest bash -c "apt-get update && apt-get install -y gcc-mingw-w64-x86-64 && rustup target add x86_64-pc-windows-gnu && cargo build --release --target x86_64-pc-windows-gnu -p grafeo-c --features lpg,rdf,analytics,ai"
 ```
 
 *Output DLL location:* `target/x86_64-pc-windows-gnu/release/grafeo_c.dll`
 
-### For Linux / macOS:
+#### For Linux / macOS:
 
 ```bash
-docker run --rm -v "$PWD":/usr/src/myapp -w /usr/src/myapp rust:latest cargo build --release -p grafeo-c --features full
+docker run --rm -v "$PWD":/usr/src/myapp -w /usr/src/myapp rust:latest cargo build --release -p grafeo-c --features lpg,rdf,analytics,ai
 ```
 
 *Output location:* `target/release/`
